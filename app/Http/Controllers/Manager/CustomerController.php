@@ -59,8 +59,16 @@ class CustomerController extends Controller
 
     public function show(Customer $customer)
     {
-        $customer->load(['assignedTo','createdBy','notes.user','tasks','attachments']);
-        return view('manager.customers.show', compact('customer'));
+        $customer->load([
+            'assignedTo', 'createdBy',
+            'notes.user', 'tasks',
+            'attachments',
+            'customerServices.service',
+        ]);
+
+        $availableServices = \App\Models\Service::active()->orderBy('name')->get();
+
+        return view('manager.customers.show', compact('customer', 'availableServices'));
     }
 
     public function edit(Customer $customer)

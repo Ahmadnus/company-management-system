@@ -7,9 +7,20 @@ use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $notifications = auth()->user()->notifications()->latest()->paginate(20);
+        $query = auth()->user()->notifications()->latest();
+
+        $filter = $request->get('filter', 'all');
+
+        if ($filter === 'unread') {
+            $query->where('is_read', false);
+        } elseif (!in_array($filter, ['all', 'unread'])) {
+            // filter by type slug
+            $query->where('type', $filter);
+        }
+
+        $notifications = $query->paginate(20)->withQueryString();
         return view('shared.notifications', compact('notifications'));
     }
 

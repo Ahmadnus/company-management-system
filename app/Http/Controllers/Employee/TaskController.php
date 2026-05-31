@@ -10,33 +10,26 @@ use Illuminate\Http\Request;
 class TaskController extends Controller
 {
     public function index(Request $request)
-{
-    $user = auth()->user();
+    {
+        $user  = auth()->user();
+        $query = $user->assignedTasks()->with(['creator','customer'])->getQuery();
 
-    $query = $user->assignedTasks()
-        ->with(['customer', 'creator']);
+        if ($s = $request->search)    $query->search($s);
+        if ($st = $request->status)   $query->where('status', $st);
+        if ($pr = $request->priority) $query->where('priority', $pr);
+        if ($sort = $request->sort) {
+            match($sort) {
+                'priority' => $query->orderByRaw("FIELD(priority,'urgent','high','medium','low')"),
+                'due_date' => $query->orderBy('due_date'),
+                default    => $query->latest(),
+            };
+        } else {
+            $query->latest();
+        }
 
-    if ($search = $request->search) {
-        $query->where(function ($q) use ($search) {
-            $q->where('title', 'like', "%{$search}%")
-              ->orWhere('description', 'like', "%{$search}%");
-        });
+        $tasks = $query->paginate(12)->withQueryString();
+        return view('employee.tasks.index', compact('tasks'));
     }
-
-    if ($status = $request->status) {
-        $query->where('status', $status);
-    }
-
-    if ($priority = $request->priority) {
-        $query->where('priority', $priority);
-    }
-
-    $query->latest('tasks.created_at');
-
-    $tasks = $query->paginate(12)->withQueryString();
-
-    return view('employee.tasks.index', compact('tasks'));
-}
 
     public function show(Task $task)
     {

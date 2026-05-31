@@ -18,7 +18,14 @@ class Customer extends Model
 
     protected $casts = ['value' => 'decimal:2'];
 
-    const STATUSES = ['active' => 'Active', 'inactive' => 'Inactive', 'prospect' => 'Prospect', 'churned' => 'Churned'];
+    const STATUSES = [
+        'active'   => 'Active',
+        'inactive' => 'Inactive',
+        'prospect' => 'Prospect',
+        'churned'  => 'Churned',
+    ];
+
+    // ── Relationships ─────────────────────────────────────────────
 
     public function assignedTo()
     {
@@ -45,19 +52,45 @@ class Customer extends Model
         return $this->hasMany(Task::class);
     }
 
+    // ── Services ──────────────────────────────────────────────────
+
+    public function customerServices()
+    {
+        return $this->hasMany(CustomerService::class)->orderByDesc('created_at');
+    }
+
+    public function activeServices()
+    {
+        return $this->hasMany(CustomerService::class)->where('status', 'active');
+    }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(\App\Models\CustomerSubscription::class)->orderByDesc('created_at');
+    }
+
+    public function activeSubscriptions()
+    {
+        return $this->hasMany(\App\Models\CustomerSubscription::class)->where('status', 'active');
+    }
+
+    // ── Scopes ────────────────────────────────────────────────────
+
     public function scopeSearch($query, string $term)
     {
         return $query->where(function ($q) use ($term) {
-            $q->where('name', 'like', "%{$term}%")
-              ->orWhere('email', 'like', "%{$term}%")
+            $q->where('name',    'like', "%{$term}%")
+              ->orWhere('email',   'like', "%{$term}%")
               ->orWhere('company', 'like', "%{$term}%")
-              ->orWhere('phone', 'like', "%{$term}%");
+              ->orWhere('phone',   'like', "%{$term}%");
         });
     }
+
+    // ── Accessors ─────────────────────────────────────────────────
 
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) return asset('storage/customers/' . $this->avatar);
-        return "https://ui-avatars.com/api/?name=" . urlencode($this->name) . "&background=0ea5e9&color=fff&size=128";
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0ea5e9&color=fff&size=128';
     }
 }

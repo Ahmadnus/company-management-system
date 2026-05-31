@@ -71,13 +71,10 @@ class TaskController extends Controller
             'created_by' => auth()->id(),
         ]);
 
-     $task->assignees()->detach();
-
-foreach ($data['assignees'] as $userId) {
-    $task->assignees()->attach($userId, [
-        'assigned_by' => auth()->id(),
-    ]);
-}
+        $syncData = collect($data['assignees'])->mapWithKeys(fn($id) => [
+            $id => ['assigned_by' => auth()->id()]
+        ])->toArray();
+        $task->assignees()->sync($syncData);
 
         // Notify each assignee
         foreach ($task->assignees as $emp) {
@@ -135,7 +132,11 @@ foreach ($data['assignees'] as $userId) {
         $oldData   = $task->toArray();
 
         $task->update($data);
-        $task->assignees()->sync($data['assignees']);
+
+        $syncData = collect($data['assignees'])->mapWithKeys(fn($id) => [
+            $id => ['assigned_by' => auth()->id()]
+        ])->toArray();
+        $task->assignees()->sync($syncData);
 
         if ($oldStatus !== $task->status) {
             TaskStatusHistory::create([

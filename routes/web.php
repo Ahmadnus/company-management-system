@@ -51,6 +51,48 @@ Route::prefix('manager')
         // التقارير
         Route::get('/reports', [Manager\ReportController::class, 'index'])
             ->name('reports');
+
+        // ── أنواع الخدمات ──────────────────────────────────────────
+        Route::get('/services',
+            [Manager\CustomerServiceController::class, 'servicesList'])
+            ->name('services.index');
+        Route::post('/services',
+            [Manager\CustomerServiceController::class, 'servicesStore'])
+            ->name('services.store');
+        Route::put('/services/{service}',
+            [Manager\CustomerServiceController::class, 'servicesUpdate'])
+            ->name('services.update');
+        Route::delete('/services/{service}',
+            [Manager\CustomerServiceController::class, 'servicesDestroy'])
+            ->name('services.destroy');
+        Route::get('/services/expiring',
+            [Manager\CustomerServiceController::class, 'expiringSoon'])
+            ->name('services.expiring');
+
+        // ── اشتراكات العملاء (legacy) ───────────────────────────────
+        Route::get('customers/{customer}/services',
+            [Manager\CustomerServiceController::class, 'index'])
+            ->name('customers.services.index');
+        Route::post('customers/{customer}/services',
+            [Manager\CustomerServiceController::class, 'store'])
+            ->name('customers.services.store');
+        Route::put('customers/{customer}/services/{subscription}',
+            [Manager\CustomerServiceController::class, 'update'])
+            ->name('customers.services.update');
+        Route::delete('customers/{customer}/services/{subscription}',
+            [Manager\CustomerServiceController::class, 'destroy'])
+            ->name('customers.services.destroy');
+
+        // ── وحدة الاشتراكات الكاملة ─────────────────────────────
+        Route::resource('subscriptions', Manager\SubscriptionController::class);
+
+        // اشتراكات عميل محدد
+        Route::get('customers/{customer}/subscriptions',
+            [Manager\SubscriptionController::class, 'forCustomer'])
+            ->name('customers.subscriptions');
+        Route::post('customers/{customer}/subscriptions',
+            [Manager\SubscriptionController::class, 'storeForCustomer'])
+            ->name('customers.subscriptions.store');
     });
 
 // ─── الموظف ───────────────────────────────────────────────────────────────────

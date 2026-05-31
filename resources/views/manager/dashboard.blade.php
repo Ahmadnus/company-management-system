@@ -127,5 +127,34 @@
 </div>
 </div>
 </div>
+
+{{-- اشتراكات تنتهي قريباً --}}
+@if(isset($expiringSoonSubs) && $expiringSoonSubs->count())
+<div class="card" style="margin-top:22px;border-color:rgba(245,158,11,.3)">
+  <div class="card-header" style="background:rgba(245,158,11,.05)">
+    <h3 class="card-title" style="color:var(--amber)">⚠ اشتراكات تنتهي خلال 30 يوم</h3>
+    <a href="{{ route('manager.subscriptions.index') }}?expiring_soon=1" class="btn btn-ghost btn-sm">عرض الكل →</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>الخدمة</th><th>العميل</th><th>الانتهاء</th><th>الأيام المتبقية</th><th>السعر</th><th></th></tr></thead>
+      <tbody>
+        @foreach($expiringSoonSubs as $sub)
+        @php $d = $sub->days_remaining; @endphp
+        <tr>
+          <td style="font-weight:600;color:var(--text-primary)">{{ $sub->service_name }}</td>
+          <td><a href="{{ route('manager.customers.show', $sub->customer) }}" style="color:var(--indigo-light)">{{ $sub->customer->name }}</a></td>
+          <td style="font-size:13px;color:var(--amber)">{{ $sub->end_date->format('d/m/Y') }}</td>
+          <td><span class="badge {{ $d<=7?'red':'amber' }}">{{ $d }} يوم</span></td>
+          <td style="color:var(--green);font-weight:600">${{ number_format($sub->price,2) }}</td>
+          <td><a href="{{ route('manager.subscriptions.show', $sub) }}" class="btn btn-ghost btn-sm">عرض</a></td>
+        </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</div>
+@endif
+
 <style>@media(max-width:1100px){.dash-grid{grid-template-columns:1fr!important}}</style>
 @endsection

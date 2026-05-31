@@ -39,9 +39,20 @@ class DashboardController extends Controller
 
         $recentLogs = AuditLog::with('user')->latest()->take(10)->get();
 
+        // إحصاءات الاشتراكات
+        $subStats = [
+            'total'         => \App\Models\CustomerSubscription::count(),
+            'active'        => \App\Models\CustomerSubscription::active()->count(),
+            'expiring_soon' => \App\Models\CustomerSubscription::expiringSoon(30)->count(),
+            'revenue'       => \App\Models\CustomerSubscription::active()->sum('price'),
+        ];
+        $expiringSoonSubs = \App\Models\CustomerSubscription::expiringSoon(30)
+            ->with('customer')->orderBy('end_date')->take(5)->get();
+
         return view('manager.dashboard', compact(
             'stats', 'recentTasks', 'overdueTask',
-            'tasksByStatus', 'tasksByPriority', 'topEmployees', 'recentLogs'
+            'tasksByStatus', 'tasksByPriority', 'topEmployees', 'recentLogs',
+            'subStats', 'expiringSoonSubs'
         ));
     }
 }
